@@ -257,7 +257,10 @@ fn main() -> Result<(), Box<dyn Error>> {
         }
         mod_list.sort();
 
-        let mut lib_rs = String::from("#![no_std]\n#![allow(clippy::all)]\n\n");
+        let arch = if x64 { "x64" } else { "ia32" };
+        let mut lib_rs = format!(
+            "//! Generated `no_std` Rust FSP UPD bindings for `{rel}`.\n//!\n//! - **ImageId**: `{image_id}`\n//! - **ImageRevision**: `{revision:#010x}`\n//! - **ExtendedImageRevision**: `{extended_revision:#06x}`\n//! - **Architecture**: `{arch}`\n//!\n//! Back to the [crate index](../index.html).\n\n#![no_std]\n#![allow(clippy::all)]\n\n"
+        );
         for m in &mod_list {
             writeln!(lib_rs, "pub mod {m};")?;
         }
@@ -296,7 +299,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     fs::write(repo_root.join("Cargo.toml"), workspace_toml)?;
 
     let mut readme = format!(
-        "# r-fsp-upds\n\nPre-generated `no_std` Rust FSP UPD crates produced by [`fsp2rust`](https://github.com/ArthurHeymans/fsp2rust) from public [`intel/FSP`](https://github.com/intel/FSP) `master` (`{fsp_commit}`).\n\nEach crate exposes typed [`zerocopy`](https://crates.io/crates/zerocopy) UPD views (`bool`, open choice newtypes, `bitflags`, and UEFI PI `BootMode`) along with FSP identity constants (`IMAGE_ID`, `IMAGE_REVISION`, `EXTENDED_IMAGE_REVISION`, `SPEC_VERSION`, `X64`, `SIGNATURE`, `SIZE`) and `from_fsp_header` / `read_defaults` validation.\n\n## Usage\n\nDepend on the crate matching your target FSP binary from Git:\n\n```toml\n[dependencies]\nr-fsp-alder-lake-s = {{ git = \"https://github.com/ArthurHeymans/r-fsp-upds\" }}\n```\n\n```rust,ignore\nuse r_fsp_alder_lake_s::fspm::{{FspmUpd, FspmUpdArchBootMode, FspmUpdMemorySpdDataLen}};\n\nlet upd = FspmUpd::from_fsp_header(\n    &mut scratch,\n    fsp_info.image_id,\n    fsp_info.image_revision,\n    fsp_info.extended_image_revision,\n)?;\nupd.arch_boot_mode = FspmUpdArchBootMode::FullConfiguration;\nupd.memory_spd_data_len = FspmUpdMemorySpdDataLen::BYTES512;\nupd.dq_pins_interleaved = true;\n```\n\n## Regenerating\n\n```sh\ncargo run -p xtask -- /path/to/intel/FSP\ncargo check --workspace\n```\n\n## Generated crates ({})\n\n| Crate | Source FSP | ImageId | Revision | ExtRev | Arch | Modules |\n| --- | --- | --- | --- | --- | --- | --- |\n",
+        "# r-fsp-upds\n\nPre-generated `no_std` Rust FSP UPD crates produced by [`fsp2rust`](https://github.com/ArthurHeymans/fsp2rust) from public [`intel/FSP`](https://github.com/intel/FSP) `master` (`{fsp_commit}`).\n\n- **Rustdoc**: <https://arthurheymans.github.io/r-fsp-upds/>\n\nEach crate exposes typed [`zerocopy`](https://crates.io/crates/zerocopy) UPD views (`bool`, open choice newtypes, `bitflags`, and UEFI PI `BootMode`) along with FSP identity constants (`IMAGE_ID`, `IMAGE_REVISION`, `EXTENDED_IMAGE_REVISION`, `SPEC_VERSION`, `X64`, `SIGNATURE`, `SIZE`) and `from_fsp_header` / `read_defaults` validation.\n\n## Usage\n\nDepend on the crate matching your target FSP binary from Git:\n\n```toml\n[dependencies]\nr-fsp-alder-lake-s = {{ git = \"https://github.com/ArthurHeymans/r-fsp-upds\" }}\n```\n\n```rust,ignore\nuse r_fsp_alder_lake_s::fspm::{{FspmUpd, FspmUpdArchBootMode, FspmUpdMemorySpdDataLen}};\n\nlet upd = FspmUpd::from_fsp_header(\n    &mut scratch,\n    fsp_info.image_id,\n    fsp_info.image_revision,\n    fsp_info.extended_image_revision,\n)?;\nupd.arch_boot_mode = FspmUpdArchBootMode::FullConfiguration;\nupd.memory_spd_data_len = FspmUpdMemorySpdDataLen::BYTES512;\nupd.dq_pins_interleaved = true;\n```\n\n## Regenerating\n\n```sh\ncargo run -p xtask -- /path/to/intel/FSP\ncargo check --workspace\n```\n\n## Generated crates ({})\n\n| Crate | Source FSP | ImageId | Revision | ExtRev | Arch | Modules |\n| --- | --- | --- | --- | --- | --- | --- |\n",
         infos.len()
     );
     for info in &infos {
@@ -316,6 +319,97 @@ fn main() -> Result<(), Box<dyn Error>> {
         )?;
     }
     fs::write(repo_root.join("README.md"), readme)?;
+
+    let docs_dir = repo_root.join("docs");
+    fs::create_dir_all(&docs_dir)?;
+    let mut rows = String::new();
+    for info in &infos {
+        let rust_crate = info.pkg_name.replace('-', "_");
+        let arch = if info.x64 { "x64" } else { "ia32" };
+        let mod_links: Vec<String> = info
+            .modules
+            .iter()
+            .map(|m| format!("<a href=\"{rust_crate}/{m}/index.html\">{m}</a>"))
+            .collect();
+        writeln!(
+            rows,
+            "      <tr><td><a class=\"crate\" href=\"{rust_crate}/index.html\">{}</a></td><td>{}</td><td><code>{}</code></td><td><code>{:#010x}</code></td><td><code>{:#06x}</code></td><td><span class=\"badge {arch}\">{arch}</span></td><td class=\"src\"><code>{}</code></td></tr>",
+            info.pkg_name,
+            mod_links.join(" "),
+            info.image_id,
+            info.revision,
+            info.extended_revision,
+            info.rel_path,
+        )?;
+    }
+    let short_commit = &fsp_commit[..12.min(fsp_commit.len())];
+    let index_html = format!(
+        r#"<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>r-fsp-upds — Rust FSP UPD Documentation</title>
+  <style>
+    :root {{ color-scheme: light dark; --bg: #fff; --fg: #1f2328; --muted: #59636e; --border: #d1d9e0; --card: #f6f8fa; --link: #0969da; }}
+    @media (prefers-color-scheme: dark) {{ :root {{ --bg: #0d1117; --fg: #e6edf3; --muted: #8b949e; --border: #30363d; --card: #161b22; --link: #58a6ff; }} }}
+    * {{ box-sizing: border-box; }}
+    body {{ margin: 0; font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; background: var(--bg); color: var(--fg); }}
+    main {{ max-width: 1160px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }}
+    h1 {{ margin: 0 0 .35rem; font-size: 1.9rem; }}
+    p.sub {{ margin: 0 0 1.25rem; color: var(--muted); }}
+    a {{ color: var(--link); text-decoration: none; }}
+    a:hover {{ text-decoration: underline; }}
+    .toolbar {{ display: flex; gap: .75rem; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; }}
+    input[type="search"] {{ flex: 1; min-width: 240px; padding: .5rem .75rem; font: inherit; color: var(--fg); background: var(--card); border: 1px solid var(--border); border-radius: 6px; }}
+    .meta {{ font-size: .88rem; color: var(--muted); }}
+    table {{ width: 100%; border-collapse: collapse; font-size: .92rem; }}
+    th, td {{ text-align: left; padding: .5rem .6rem; border-bottom: 1px solid var(--border); }}
+    th {{ background: var(--card); position: sticky; top: 0; }}
+    a.crate {{ font-weight: 600; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }}
+    code {{ font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .86em; }}
+    .src {{ color: var(--muted); }}
+    .badge {{ display: inline-block; padding: .1rem .4rem; border-radius: 4px; font-size: .8em; font-weight: 600; border: 1px solid var(--border); }}
+    .badge.x64 {{ background: color-mix(in srgb, var(--link) 15%, transparent); }}
+  </style>
+</head>
+<body>
+  <main>
+    <h1>r-fsp-upds</h1>
+    <p class="sub">Pre-generated <code>no_std</code> Rust FSP UPD crates built with <a href="https://github.com/ArthurHeymans/fsp2rust">fsp2rust</a> from <a href="https://github.com/intel/FSP/tree/{fsp_commit}">intel/FSP</a> (<code>{short_commit}</code>). <a href="https://github.com/ArthurHeymans/r-fsp-upds">GitHub repository</a></p>
+    <div class="toolbar">
+      <input id="q" type="search" placeholder="Filter by SKU, ImageId, or path (e.g. alder-lake, panther, $PTLFSPE)..." autofocus>
+      <span class="meta" id="count">{} crates</span>
+    </div>
+    <table>
+      <thead>
+        <tr><th>Crate</th><th>Modules</th><th>ImageId</th><th>Revision</th><th>ExtRev</th><th>Arch</th><th>Source FSP</th></tr>
+      </thead>
+      <tbody id="rows">
+{rows}      </tbody>
+    </table>
+  </main>
+  <script>
+    const q = document.getElementById('q');
+    const rows = Array.from(document.querySelectorAll('#rows tr'));
+    const count = document.getElementById('count');
+    q.addEventListener('input', () => {{
+      const term = q.value.trim().toLowerCase();
+      let shown = 0;
+      for (const r of rows) {{
+        const ok = !term || r.textContent.toLowerCase().includes(term);
+        r.style.display = ok ? '' : 'none';
+        if (ok) shown++;
+      }}
+      count.textContent = shown + ' crates';
+    }});
+  </script>
+</body>
+</html>
+"#,
+        infos.len()
+    );
+    fs::write(docs_dir.join("index.html"), index_html)?;
 
     println!(
         "Generated {} crates from intel/FSP {fsp_commit}.",

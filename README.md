@@ -2,6 +2,8 @@
 
 Pre-generated `no_std` Rust FSP UPD crates produced by [`fsp2rust`](https://github.com/ArthurHeymans/fsp2rust) from public [`intel/FSP`](https://github.com/intel/FSP) `master` (`71d01987995e7edf79b1c576162321a184726d92`).
 
+- **Rustdoc**: <https://arthurheymans.github.io/r-fsp-upds/>
+
 Each crate exposes typed [`zerocopy`](https://crates.io/crates/zerocopy) UPD views (`bool`, open choice newtypes, `bitflags`, and UEFI PI `BootMode`) along with FSP identity constants (`IMAGE_ID`, `IMAGE_REVISION`, `EXTENDED_IMAGE_REVISION`, `SPEC_VERSION`, `X64`, `SIGNATURE`, `SIZE`) and `from_fsp_header` / `read_defaults` validation.
 
 ## Usage
