@@ -1,0 +1,11 @@
+[package]
+name = "r-fsp-panther-lake"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Generated no_std Rust FSP UPD bindings for PantherLakeFspBinPkg/IoT/PantherLake/Fsp.fd (ImageId=$PTLFSPE, Rev=0x02112630, ExtRev=0xe032)"
+
+[dependencies]
+zerocopy.workspace = true
+bitflags.workspace = true

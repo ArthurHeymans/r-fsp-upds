@@ -1,0 +1,11 @@
+[package]
+name = "r-fsp-alder-lake-n"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Generated no_std Rust FSP UPD bindings for AlderLakeFspBinPkg/IoT/AlderLakeN/Fsp.fd (ImageId=$TWLFSPE, Rev=0x0ce28a50, ExtRev=0x0000)"
+
+[dependencies]
+zerocopy.workspace = true
+bitflags.workspace = true

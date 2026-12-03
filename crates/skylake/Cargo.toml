@@ -1,0 +1,10 @@
+[package]
+name = "r-fsp-skylake"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Generated no_std Rust FSP UPD bindings for SkylakeFspBinPkg/FspBin/SkylakeFsp.fd (ImageId=$SKLFSP$, Rev=0x02000000, ExtRev=0x0000)"
+
+[dependencies]
+zerocopy.workspace = true

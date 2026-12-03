@@ -1,0 +1,11 @@
+[package]
+name = "r-fsp-arrow-lake-uh"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Generated no_std Rust FSP UPD bindings for ArrowLakeFspBinPkg/IoT/ArrowLakeUH/Fsp.fd (ImageId=$MTLFSPE, Rev=0x0de02850, ExtRev=0x0000)"
+
+[dependencies]
+zerocopy.workspace = true
+bitflags.workspace = true

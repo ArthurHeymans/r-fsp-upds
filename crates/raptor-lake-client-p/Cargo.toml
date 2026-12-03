@@ -1,0 +1,11 @@
+[package]
+name = "r-fsp-raptor-lake-client-p"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Generated no_std Rust FSP UPD bindings for RaptorLakeFspBinPkg/Client/RaptorLakeP/Fsp.fd (ImageId=$RPLFSP$, Rev=0x0c01c850, ExtRev=0x0000)"
+
+[dependencies]
+zerocopy.workspace = true
+bitflags.workspace = true

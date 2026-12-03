@@ -1,0 +1,10 @@
+[package]
+name = "r-fsp-denverton-ns"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Generated no_std Rust FSP UPD bindings for DenvertonNSFspBinPkg/FspBin/DenvertonNSFsp.fd (ImageId=DNV-FSP0, Rev=0x00000111, ExtRev=0x0000)"
+
+[dependencies]
+zerocopy.workspace = true

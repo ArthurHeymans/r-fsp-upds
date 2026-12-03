@@ -1,0 +1,8 @@
+[package]
+name = "xtask"
+version = "0.1.0"
+edition.workspace = true
+publish = false
+
+[dependencies]
+fsp2rust = { git = "https://github.com/ArthurHeymans/fsp2rust", rev = "d5c8f97158b2efcdd719cd15655d5901f1368d01" }

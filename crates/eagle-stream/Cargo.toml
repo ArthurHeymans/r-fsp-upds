@@ -1,0 +1,10 @@
+[package]
+name = "r-fsp-eagle-stream"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Generated no_std Rust FSP UPD bindings for EagleStreamFspBinPkg/Fsp.fd (ImageId=$SPR-SP$, Rev=0x01010195, ExtRev=0x0003)"
+
+[dependencies]
+zerocopy.workspace = true

@@ -1,0 +1,11 @@
+[package]
+name = "r-fsp-comet-lake-s"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Generated no_std Rust FSP UPD bindings for CometLakeFspBinPkg/CometLakeS/Fsp.fd (ImageId=$CMLFSP$, Rev=0x09037b20, ExtRev=0x0000)"
+
+[dependencies]
+zerocopy.workspace = true
+bitflags.workspace = true

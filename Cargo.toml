@@ -1,0 +1,57 @@
+[workspace]
+resolver = "3"
+members = [
+    "xtask",
+    "crates/alder-lake-n",
+    "crates/alder-lake-p",
+    "crates/alder-lake-ps",
+    "crates/alder-lake-s",
+    "crates/amber-lake",
+    "crates/amston-lake",
+    "crates/apollo-lake",
+    "crates/arizona-beach",
+    "crates/arrow-lake-s",
+    "crates/arrow-lake-uh",
+    "crates/bartlett-lake",
+    "crates/birch-stream-ap",
+    "crates/birch-stream-sp",
+    "crates/braswell",
+    "crates/braswell-secureboot",
+    "crates/cedar-island",
+    "crates/coffee-lake",
+    "crates/comet-lake-1",
+    "crates/comet-lake-2",
+    "crates/comet-lake-s",
+    "crates/comet-lake-v",
+    "crates/denverton-ns",
+    "crates/eagle-stream",
+    "crates/elkhart-lake",
+    "crates/ice-lake",
+    "crates/idaville-hcc",
+    "crates/idaville-lcc",
+    "crates/kabylake",
+    "crates/kaseyville-dbg",
+    "crates/kaseyville-rel",
+    "crates/meteor-lake",
+    "crates/panther-lake",
+    "crates/raptor-lake-client-p",
+    "crates/raptor-lake-client-s",
+    "crates/raptor-lake-iot-p",
+    "crates/raptor-lake-iot-ps",
+    "crates/raptor-lake-iot-s",
+    "crates/skylake",
+    "crates/tiger-lake-client",
+    "crates/tiger-lake-iot",
+    "crates/twin-lake",
+    "crates/whitley",
+    "crates/wildcat-lake",
+]
+
+[workspace.package]
+edition = "2024"
+rust-version = "1.85"
+license = "MIT OR BSD-2-Clause-Patent"
+
+[workspace.dependencies]
+zerocopy = { version = "0.8", default-features = false, features = ["derive"] }
+bitflags = { version = "2", default-features = false }

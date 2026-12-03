@@ -1,0 +1,11 @@
+[package]
+name = "r-fsp-raptor-lake-iot-ps"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Generated no_std Rust FSP UPD bindings for RaptorLakeFspBinPkg/IoT/RaptorLakePS/FSP.fd (ImageId=$RPLFSPE, Rev=0x0ce10320, ExtRev=0x0000)"
+
+[dependencies]
+zerocopy.workspace = true
+bitflags.workspace = true
